@@ -32,6 +32,24 @@ iframe{display:block;width:100%;height:100%;border:0}
 .notes h2{margin:0 0 8px;font-size:14px;color:#fff}
 .notes p,.notes li{margin:0 0 8px}
 .notes ul{padding-left:18px;margin:0 0 8px}
+/* Small screens: the bar stacks, option buttons share the full width, and the width presets
+   are hidden because the screen itself is the viewport being tested. */
+@media (max-width:760px){
+  .bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:8px 10px}
+  .bar h1{font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .bar .spacer,#widthGroup{display:none}
+  .bar .group{grid-column:1 / -1;order:5;min-width:0}
+  .bar .group>span{display:none}
+  #opts{display:flex;width:100%}
+  #opts button{flex:1 1 0;min-width:0;white-space:normal;padding:6px 4px;line-height:1.2;display:flex;flex-direction:column;align-items:center;text-align:center}
+  #opts .sep{display:none}
+  #opts .n{font-weight:700;font-size:13px}
+  #opts .nm{font-size:11px}
+  .link{padding:6px 10px}
+  .stage{padding:0}
+  .frame{width:100%!important;resize:none;border-radius:0}
+  .notes{position:fixed;left:10px;right:10px;width:auto;max-height:70vh;overflow:auto}
+}
 kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47;border-radius:4px;padding:1px 5px}
 </style>
 </head>
@@ -40,12 +58,12 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
   <h1>Wieronski homepage prototype</h1>
   <div class="group"><span>Option</span>
     <div class="seg" id="opts">
-      <button data-opt="1" title="Shortcut: 1">1 · Summit Classic</button>
-      <button data-opt="2" title="Shortcut: 2">2 · Modern Mountain</button>
-      <button data-opt="3" title="Shortcut: 3">3 · Warm &amp; Direct</button>
+      <button data-opt="1" title="Shortcut: 1"><span class="n">1</span><span class="sep"> · </span><span class="nm">Summit Classic</span></button>
+      <button data-opt="2" title="Shortcut: 2"><span class="n">2</span><span class="sep"> · </span><span class="nm">Modern Mountain</span></button>
+      <button data-opt="3" title="Shortcut: 3"><span class="n">3</span><span class="sep"> · </span><span class="nm">Warm &amp; Direct</span></button>
     </div>
   </div>
-  <div class="group"><span>Width</span>
+  <div class="group" id="widthGroup"><span>Width</span>
     <div class="seg" id="widths">
       <button data-w="390">Phone</button>
       <button data-w="768">Tablet</button>
@@ -112,7 +130,7 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
     if(String(px)!==state.w){state.w=String(px);apply();}
   });
   var nb=document.getElementById('notesBtn'), notes=document.getElementById('notes');
-  nb.addEventListener('click',function(){var o=notes.classList.toggle('open');nb.setAttribute('aria-expanded',o);});
+  nb.addEventListener('click',function(){var o=notes.classList.toggle('open');nb.setAttribute('aria-expanded',o);if(o){notes.style.top=(document.querySelector('.bar').getBoundingClientRect().bottom+8)+'px';}});
   function keys(e){
     if(e.target&&/input|textarea/i.test(e.target.tagName))return;
     if(['1','2','3'].indexOf(e.key)>-1){setOpt(e.key);}
