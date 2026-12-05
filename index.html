@@ -63,6 +63,7 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
       <button data-opt="1" title="Shortcut: 1"><span class="n">1</span><span class="sep"> · </span><span class="nm">Summit Classic</span></button>
       <button data-opt="2" title="Shortcut: 2"><span class="n">2</span><span class="sep"> · </span><span class="nm">Modern Mountain</span></button>
       <button data-opt="3" title="Shortcut: 3"><span class="n">3</span><span class="sep"> · </span><span class="nm">Warm &amp; Direct</span></button>
+      <button data-opt="4" title="Shortcut: 4"><span class="n">4</span><span class="sep"> · </span><span class="nm">Classic, refined</span></button>
     </div>
   </div>
   <div class="group" id="widthGroup"><span>Width</span>
@@ -81,7 +82,7 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
 <div class="notes" id="notes" role="dialog" aria-label="Notes">
   <button class="close" id="notesClose" aria-label="Close notes">&times;</button>
   <h2>How to use this</h2>
-  <p>Switch options with the buttons or keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Pick a width, or drag the bottom-right corner of the page to any width. Your choice is remembered and kept in the URL, so you can share a link to a specific view.</p>
+  <p>Switch options with the buttons or keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>. Option 4 is Summit Classic with your requested changes: gold accent, phones above the menu, a slide-in menu on phones and tablets, "Request Service Online" calls to action, and option 2’s specialty tiles. Pick a width, or drag the bottom-right corner of the page to any width. Your choice is remembered and kept in the URL, so you can share a link to a specific view.</p>
   <h2>About the content</h2>
   <ul>
     <li>All text comes from the current wplumbing.com. Anything in [square brackets] is a placeholder, not proposed copy.</li>
@@ -152,7 +153,7 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
   view.addEventListener('load',function(){try{view.contentWindow.document.addEventListener('click',function(){if(notes.classList.contains('open'))closeNotes();});}catch(e){}});
   function keys(e){
     if(e.target&&/input|textarea/i.test(e.target.tagName))return;
-    if(['1','2','3'].indexOf(e.key)>-1){setOpt(e.key);}
+    if(['1','2','3','4'].indexOf(e.key)>-1){setOpt(e.key);}
     if(e.key==='Escape'){closeNotes();}
   }
   document.addEventListener('keydown',keys);
