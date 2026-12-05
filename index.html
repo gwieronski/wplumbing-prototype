@@ -29,6 +29,8 @@ body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
 iframe{display:block;width:100%;height:100%;border:0}
 .notes{display:none;position:absolute;right:16px;top:64px;z-index:10;width:min(460px,calc(100vw - 32px));background:#16191E;border:1px solid #3A3F47;border-radius:8px;padding:16px 18px;color:#D5D9DF}
 .notes.open{display:block}
+.notes .close{position:sticky;top:0;float:right;margin:-8px -10px 0 8px;width:36px;height:36px;font-size:22px;line-height:1;padding:0;color:#C9CED6;background:#23272E;border:1px solid #3A3F47;border-radius:50%;cursor:pointer}
+.notes .close:hover{color:#fff}
 .notes h2{margin:0 0 8px;font-size:14px;color:#fff}
 .notes p,.notes li{margin:0 0 8px}
 .notes ul{padding-left:18px;margin:0 0 8px}
@@ -77,6 +79,7 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
   <a class="link" id="openTab" href="options/option-1.html" target="_blank" rel="noopener">Open alone</a>
 </div>
 <div class="notes" id="notes" role="dialog" aria-label="Notes">
+  <button class="close" id="notesClose" aria-label="Close notes">&times;</button>
   <h2>How to use this</h2>
   <p>Switch options with the buttons or keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Pick a width, or drag the bottom-right corner of the page to any width. Your choice is remembered and kept in the URL, so you can share a link to a specific view.</p>
   <h2>About the content</h2>
@@ -130,11 +133,16 @@ kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47
     if(String(px)!==state.w){state.w=String(px);apply();}
   });
   var nb=document.getElementById('notesBtn'), notes=document.getElementById('notes');
-  nb.addEventListener('click',function(){var o=notes.classList.toggle('open');nb.setAttribute('aria-expanded',o);if(o){notes.style.top=(document.querySelector('.bar').getBoundingClientRect().bottom+8)+'px';}});
+  function closeNotes(){notes.classList.remove('open');nb.setAttribute('aria-expanded','false');}
+  nb.addEventListener('click',function(e){e.stopPropagation();var o=notes.classList.toggle('open');nb.setAttribute('aria-expanded',o);if(o){notes.style.top=(document.querySelector('.bar').getBoundingClientRect().bottom+8)+'px';}});
+  document.getElementById('notesClose').addEventListener('click',closeNotes);
+  // Tapping anywhere outside the panel closes it, including taps on the page preview.
+  document.addEventListener('click',function(e){if(notes.classList.contains('open')&&!notes.contains(e.target))closeNotes();});
+  view.addEventListener('load',function(){try{view.contentWindow.document.addEventListener('click',function(){if(notes.classList.contains('open'))closeNotes();});}catch(e){}});
   function keys(e){
     if(e.target&&/input|textarea/i.test(e.target.tagName))return;
     if(['1','2','3'].indexOf(e.key)>-1){setOpt(e.key);}
-    if(e.key==='Escape'){notes.classList.remove('open');nb.setAttribute('aria-expanded','false');}
+    if(e.key==='Escape'){closeNotes();}
   }
   document.addEventListener('keydown',keys);
   apply();
