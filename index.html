@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wieronski homepage prototype</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#2B2F36;color:#E8EAED;display:flex;flex-direction:column}
+.bar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;background:#16191E;border-bottom:1px solid #3A3F47}
+.bar h1{margin:0 8px 0 0;font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
+.group{display:flex;align-items:center;gap:8px}
+.group>span{color:#9AA3AE;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1px solid #3A3F47;border-radius:6px;overflow:hidden}
+.seg button{font:inherit;color:#C9CED6;background:transparent;border:0;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid #3A3F47}
+.seg button:hover{background:#23272E;color:#fff}
+.seg button[aria-pressed="true"]{background:#E8EAED;color:#16191E;font-weight:600}
+.readout{font-variant-numeric:tabular-nums;color:#9AA3AE;min-width:60px}
+.spacer{flex:1}
+.link{color:#C9CED6;text-decoration:none;border:1px solid #3A3F47;border-radius:6px;padding:7px 12px;background:none;font:inherit;cursor:pointer}
+.link:hover{color:#fff;background:#23272E}
+.stage{flex:1;overflow:auto;display:flex;justify-content:center;padding:16px}
+.frame{position:relative;height:100%;resize:horizontal;overflow:hidden;background:#fff;min-width:320px;max-width:100%;border-radius:4px}
+.frame.full{width:100%!important;resize:none;border-radius:0}
+.stage.full{padding:0}
+iframe{display:block;width:100%;height:100%;border:0}
+.notes{display:none;position:absolute;right:16px;top:64px;z-index:10;width:min(460px,calc(100vw - 32px));background:#16191E;border:1px solid #3A3F47;border-radius:8px;padding:16px 18px;color:#D5D9DF}
+.notes.open{display:block}
+.notes h2{margin:0 0 8px;font-size:14px;color:#fff}
+.notes p,.notes li{margin:0 0 8px}
+.notes ul{padding-left:18px;margin:0 0 8px}
+kbd{font:12px ui-monospace,monospace;background:#23272E;border:1px solid #3A3F47;border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Wieronski homepage prototype</h1>
+  <div class="group"><span>Option</span>
+    <div class="seg" id="opts">
+      <button data-opt="1" title="Shortcut: 1">1 · Summit Classic</button>
+      <button data-opt="2" title="Shortcut: 2">2 · Modern Mountain</button>
+      <button data-opt="3" title="Shortcut: 3">3 · Warm &amp; Direct</button>
+    </div>
+  </div>
+  <div class="group"><span>Width</span>
+    <div class="seg" id="widths">
+      <button data-w="390">Phone</button>
+      <button data-w="768">Tablet</button>
+      <button data-w="1280">Laptop</button>
+      <button data-w="full">Full</button>
+    </div>
+    <span class="readout" id="readout"></span>
+  </div>
+  <div class="spacer"></div>
+  <button class="link" id="notesBtn" aria-expanded="false">Notes</button>
+  <a class="link" id="openTab" href="options/option-1.html" target="_blank" rel="noopener">Open alone</a>
+</div>
+<div class="notes" id="notes" role="dialog" aria-label="Notes">
+  <h2>How to use this</h2>
+  <p>Switch options with the buttons or keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Pick a width, or drag the bottom-right corner of the page to any width. Your choice is remembered and kept in the URL, so you can share a link to a specific view.</p>
+  <h2>About the content</h2>
+  <ul>
+    <li>All text comes from the current wplumbing.com. Anything in [square brackets] is a placeholder, not proposed copy.</li>
+    <li>Photos are placeholders. The logo is a screen capture of the current one, so it looks a little soft.</li>
+    <li>Proof points are shown as the current site states them. They conflict: "Since 1982" (44 years) vs. "35 Years" vs. "over 27 years"; "Best of the Summit" 22 times vs. an "11-years" ribbon image; a 1-year warranty vs. two years in one blog post. These need the company to confirm before launch.</li>
+    <li>The badges are the current site's own images. The Best of the Summit badge (file named 2019, artwork says 2025) reads "24 Time Winner", and the home page banner says "24-Time 1st Place Winner!", while the page text says 22 times. Not used: the 2012 "11 Time Winner" ribbon (out of date) and the home page banner (it's an ad with a coupon).</li>
+  </ul>
+</div>
+<div class="stage" id="stage">
+  <div class="frame" id="frame"><iframe id="view" title="Homepage option"></iframe></div>
+</div>
+<script>
+(function(){
+  var params=new URLSearchParams(location.search);
+  var state={opt:params.get('option')||localStorage.getItem('wp-opt')||'1', w:params.get('w')||localStorage.getItem('wp-w')||'full'};
+  var view=document.getElementById('view'), frame=document.getElementById('frame'), stage=document.getElementById('stage'), readout=document.getElementById('readout');
+  var scrollMemo={};
+  function apply(){
+    var src='options/option-'+state.opt+'.html';
+    if(!view.getAttribute('src')||view.getAttribute('src')!==src){view.setAttribute('src',src);}
+    document.getElementById('openTab').href=src;
+    document.querySelectorAll('#opts button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.opt===state.opt);});
+    document.querySelectorAll('#widths button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.w===state.w);});
+    var full=state.w==='full';
+    frame.classList.toggle('full',full); stage.classList.toggle('full',full);
+    frame.style.width=full?'':state.w+'px';
+    localStorage.setItem('wp-opt',state.opt); localStorage.setItem('wp-w',state.w);
+    history.replaceState(null,'','?option='+state.opt+'&w='+state.w);
+  }
+  function setOpt(o){
+    try{scrollMemo[state.opt]=view.contentWindow.scrollY;}catch(e){}
+    state.opt=o; apply();
+  }
+  // Keep the same scroll position (as a share of the page) when switching options, so sections can be compared.
+  view.addEventListener('load',function(){
+    try{
+      var w=view.contentWindow, prev=scrollMemo._ratio;
+      if(prev!=null){w.scrollTo(0,prev*(w.document.documentElement.scrollHeight-w.innerHeight));}
+      w.addEventListener('scroll',function(){var d=w.document.documentElement;scrollMemo._ratio=w.scrollY/Math.max(1,d.scrollHeight-w.innerHeight);},{passive:true});
+      w.addEventListener('keydown',keys);
+    }catch(e){}
+  });
+  document.getElementById('opts').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setOpt(b.dataset.opt);});
+  document.getElementById('widths').addEventListener('click',function(e){var b=e.target.closest('button');if(b){state.w=b.dataset.w;apply();}});
+  new ResizeObserver(function(){readout.textContent=Math.round(frame.getBoundingClientRect().width)+' px';}).observe(frame);
+  // Dragging the corner sets a custom width.
+  frame.addEventListener('mouseup',function(){
+    if(state.w==='full')return; var px=Math.round(frame.getBoundingClientRect().width);
+    if(String(px)!==state.w){state.w=String(px);apply();}
+  });
+  var nb=document.getElementById('notesBtn'), notes=document.getElementById('notes');
+  nb.addEventListener('click',function(){var o=notes.classList.toggle('open');nb.setAttribute('aria-expanded',o);});
+  function keys(e){
+    if(e.target&&/input|textarea/i.test(e.target.tagName))return;
+    if(['1','2','3'].indexOf(e.key)>-1){setOpt(e.key);}
+    if(e.key==='Escape'){notes.classList.remove('open');nb.setAttribute('aria-expanded','false');}
+  }
+  document.addEventListener('keydown',keys);
+  apply();
+})();
+</script>
+</body>
+</html>
